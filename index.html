@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coral Bricks vs Island Bricks - Game Theory Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffc4e1 100%);
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #d6369c;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(214, 54, 156, 0.2);
+        }
+
+        h2 {
+            color: #ff69b4;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #ffc4e1;
+            padding-bottom: 10px;
+        }
+
+        .payoff-section {
+            background: linear-gradient(135deg, #fff0f8 0%, #ffe8f5 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #ffc4e1;
+        }
+
+        .matrix-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.2);
+        }
+
+        th {
+            background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        td {
+            padding: 25px;
+            text-align: center;
+            border: 2px solid #ffc4e1;
+            font-size: 1.1em;
+        }
+
+        .row-header {
+            background: linear-gradient(135deg, #ffb3d9 0%, #ff99cc 100%);
+            color: #8b0052;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .payoff-cell {
+            background: #fffafd;
+        }
+
+        .coral-profit {
+            color: #46f90b;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+
+        .island-profit {
+            color: #4a90e2;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+
+        .note {
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        .answer-section {
+            background: linear-gradient(135deg, #fff5fa 0%, #ffebf5 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            border: 2px solid #ff99cc;
+            min-height: 300px;
+        }
+
+        .answer-content {
+            color: #333;
+            font-size: 1.05em;
+            line-height: 1.8;
+        }
+
+        .answer-content p {
+            margin-bottom: 15px;
+        }
+
+        .answer-content ul, .answer-content ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        .answer-content li {
+            margin-bottom: 8px;
+        }
+
+        .highlight-box {
+            background: #fff0f8;
+            border-left: 5px solid #ff69b4;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            box-shadow: 0 3px 10px rgba(255, 105, 180, 0.2);
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+
+        .coral-color {
+            background: #46f90b;
+        }
+
+        .island-color {
+            background: #4089dd;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            h2 {
+                font-size: 1.4em;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧱 Coral Bricks vs Island Bricks Analysis</h1>
+        
+        <div class="payoff-section">
+            <h2>Payoff Matrix - Simultaneous Pricing Game</h2>
+
+            <div class="highlight-box">
+                <h3 style="color: #ff69b4; margin-bottom: 10px;"> Mini-cute calculations </h3>
+                <p>
+                    <br>
+                    <br>
+                    If CB - 4$ and IB -5$, then 50% of IB’s customers go to CB :<br>
+                        1) Variable cost stays at 2$, so for one brick we get 4$-2$ = 2$ for CD and 5$ - 2$ = 3$ for a brick for IB<br>
+                        2) CB remains with their 10mil bricks a year and gets 50 percent of IB's (20mil * 50% = 10mil) = 20mil.<br>
+                        3) Now finding the ✨money money money✨: 20mil bricks * 2$ each = 40mil$ for CD, whereas 10mil  * 3$ = 30mil$ for IB.
+                    <br>
+                    <br>
+                    If IB - 4$ and CB -5$, then 50% of CB’s customers go to IB <br>
+                        1) The calculations are the same as before, so 2$/brick for ID and 3$/brick for CB<br>
+                        2) IB remains with their 20mil bricks a year and gets 50 percent of CB's (10mil * 50% = 5mil) = 25mil.<br>
+                        3) 25mil bricks * 2$ each = 50mil$ for ID, whereas 5mil bricks * 3$ = 15mil$ for CB.
+                    <br>
+                    <br>
+                    For case 4$,4$ (both lower): the marketshare stays the same, so:<br>
+                    1) for CB it's 10mil * 2 = 20mil$<br>
+                    2) for IB it's 20mil * 2 = 40mil$
+                    <br>
+                    <br>
+                    For case 5$,5$ (both lower): the marketshare stays the same, so:<br>
+                    1) for CB it's 10mil * 3 = 30mil$<br>
+                    2) for IB it's 20mil * 3 = 60mil$
+
+                    </p>
+            </div>
+
+            
+            <div class="matrix-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Island Bricks<br>Price = $5</th>
+                            <th>Island Bricks<br>Price = $4</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="row-header">Coral Bricks<br>Price = $5</td>
+                            <td class="payoff-cell">
+                                <div class="coral-profit">$30M</div>
+                                <div class="island-profit">$60M</div>
+                                <div class="note">(Status Quo)</div>
+                            </td>
+                            <td class="payoff-cell">
+                                <div class="coral-profit">$15M</div>
+                                <div class="island-profit">$50M</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="row-header">Coral Bricks<br>Price = $4</td>
+                            <td class="payoff-cell">
+                                <div class="coral-profit">$40M</div>
+                                <div class="island-profit">$30M</div>
+                            </td>
+                            <td class="payoff-cell">
+                                <div class="coral-profit">$20M</div>
+                                <div class="island-profit">$40M</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color coral-color"></div>
+                    <span><strong>Coral Bricks Profit</strong></span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color island-color"></div>
+                    <span><strong>Island Bricks Profit</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="answer-section">
+            <h2>📝 Pricing Strategy Analysis & Recommendation</h2>
+            <div class="answer-content">
+                <!-- INSERT YOUR ANSWER HERE -->
+                
+                <p><strong>Recommendation:</strong> [Your recommendation here]</p>
+
+                <div class="highlight-box">
+                    <h3 style="color: #ff69b4; margin-bottom: 10px;"> Price strategy </h3>
+                    <p>1. For Coral Bricks reducing the price is a dominant strategy, as in both cases of Island Bricks choosing either reducing or not it yields better fruits/results.
+                        <br>
+                        <br>
+                        2. So, basically for both firms the annual number of items sold/produced wouldn’t change if both players behave rationally and choose the Nash Equilibrium (Coral Bricks at 10mil and Island Bricks at 20 mil)
+                        However, the Nash equilibrium does not the best payoffs (as if both firms don't deduct the prices they are both left with 30 and 60 mil instead of 20 and 40), which is the classic  scenario of Prisoner’s Dilemma, meaning results would givesboth players lower payoffs
+                        than they would get if they could cooperate instead.
+                        <br>
+                        <br>
+                        3. As we can analyze from attending the lectures, short term Prisoner’s dilemma focuses on self-interest leads to price wars and lower profits.
+                        In long term, firms might learn to cooperate maintaining higher prices ift hey expect to compete for many years and they can observe and punish price cuts. Also I want to mention that  if demand or new entrants change the market, incentives to defect (put lower prices) makes the cooperation fragile.</p>
+                </div>
+
+                <h3 style="color: #ff69b4; margin-top: 25px;">Should Coral Bricks sell Plant Beta to the local sports club? Support your recommendation with game-strategic considerations and name relevant strategies.</h3>
+                <p> At our Nash equilibrium, considering that Solar Bricks stills sells 10 million items a year, it can allow itself to sell plant Betha, as the remaining plant covers the production of all 10 million bricks and still have a nice little reverse/stock (запас?) for more. 
+                    Selling it would also provide CB with more financial resources that could be invested into more efficient inventory etc.</p>
+
+            
+
+                <h3 style="color: #ff69b4; margin-top: 25px;">Conclusion:</h3>
+                <p>CONCLUSION</p>
+
+                <!-- END OF ANSWER SECTION -->
+            </div>
+        </div>
+    </div>
+</body>
+</html>
